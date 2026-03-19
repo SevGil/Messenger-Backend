@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 require("dotenv/config");
 var drizzle_kit_1 = require("drizzle-kit");
 exports.default = (0, drizzle_kit_1.defineConfig)({
-    schema: "./testDatabase/schema.ts",
+    schema: "./MessengerDatabase/schema.ts",
     out: "./drizzle",
     dialect: "postgresql",
     dbCredentials: {

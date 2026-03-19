@@ -1,28 +1,36 @@
+import "dotenv/config"
 import express, {Request,Response} from "express"
+import rateLimit from "express-rate-limit"
+import {authRateLimit} from "./MessengerDatabase/rateLimiters/AuthLimiter"
 import cors from "cors"
-import {db} from "./testDatabase/index"
-import {test2} from "./testDatabase/schema"
+import http from "http"
+import helmet from "helmet"
+import cookieParser from "cookie-parser"
+import {initIo} from "./MessengerDatabase/Websockets/SocketInit"
+import {signup,login, verifyCreateUserSession} from "./MessengerDatabase/expressApiRoutes/Auth"
+import {fetchUsersFn} from "./MessengerDatabase/expressFuncs/FetchUsersFn"
 const app = express()
+const PORT = process.env.VERCEL_PORT!
+const allowedOrigins = ["http//localhost:5173", process.env.FRONTEND_URL!]
 app.use(cors({
-  origin : "http://localhost:5173",
+  origin : allowedOrigins,
   methods : ["GET", "POST"],
   credentials : true
 }))
+app.use(helmet())
 app.use(express.json())
 app.use(express.urlencoded({extended : true}))
+app.use(cookieParser())
 
-const Test = {
-  testText : "Test",
-  testInteger : 10
-}
+//routes
+app.post("/signup", authRateLimit, signup)
+app.post("/login", authRateLimit,login)
+app.get("/verifyCreateUserSession", authRateLimit, verifyCreateUserSession)
+app.post("/users", fetchUsersFn)
+//Websockets
+const server = http.createServer(app)
+initIo(server)
 
-app.get("/test", async (req : Request, res : Response) => {
-  console.log("Testing...")
-  const result = await db.insert(test2).values({testText : "Test",
-  testInteger : 10})
-  return res.status(200).json({message : "Test successful!", status : true})
-})
-
-app.listen(5000, () => {
-  console.log("API RUNNING AT PORT 5000")
+server.listen(PORT, () => {
+  console.log(`Server running at port ${PORT}!`)
 })

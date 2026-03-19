@@ -4,7 +4,11 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,  // arr[0] returns T | undefined, not T
+"noImplicitReturns": true,          // every code path must return
+"noImplicitOverride": true,         // must use override keyword explicitly
+"exactOptionalPropertyTypes": true
   },
   "include": ["src"]
 }
